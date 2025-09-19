@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Desarrollo GeneXus</title>
+    <meta name="description" content="Sistema completo de registro personal de tareas de desarrollo GeneXus">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📊%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Registro de Desarrollo GeneXus</h1>
+            <p>Control personal de tareas con persistencia completa de datos</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('registro')">📝 Registro de Tareas</button>
+            <button class="tab" onclick="showTab('estadisticas')">📈 Estadísticas</button>
+            <button class="tab" onclick="showTab('agregar')">➕ Agregar/Editar</button>
+            <button class="tab" onclick="showTab('datos')">💾 Gestión de Datos</button>
+        </div>
+        
+        <div id="registro" class="tab-content active">
+            <h2>📋 Registro de Tareas de Desarrollo</h2>
+            <div id="alertContainer"></div>
+            
+            <!-- Buscador y filtros -->
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Buscar por ID Jira, descripción, proyecto..." onkeyup="filterTasks()">
+                    <button class="btn btn-secondary" onclick="clearSearch()">Limpiar</button>
+                </div>
+                <div class="filter-box">
+                    <select id="filterEstado" onchange="filterTasks()">
+                        <option value="">Todos los estados</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En Progreso">En Progreso</option>
+                        <option value="Completado">Completado</option>
+                        <option value="Pausado">Pausado</option>
+                    </select>
+                    <select id="filterPrioridad" onchange="filterTasks()">
+                        <option value="">Todas las prioridades</option>
+                        <option value="Alta">Alta</option>
+                        <option value="Media">Media</option>
+                        <option value="Baja">Baja</option>
+                    </select>
+                    <select id="filterProyecto" onchange="filterTasks()">
+                        <option value="">Todos los proyectos</option>
+                        <option value="Sistema Procesamiento">Sistema Procesamiento</option>
+                        <option value="Portal Web">Portal Web</option>
+                        <option value="Reportes">Reportes</option>
+                        <option value="API Gateway">API Gateway</option>
+                        <option value="Mobile App">Mobile App</option>
+                        <option value="Integraciones">Integraciones</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="results-info">
+                    <span id="searchResults">Mostrando todas las tareas</span>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="tasksTable">
+                    <thead>
+                        <tr>
+                            <th>ID Jira</th>
+                            <th>Fecha Asignación</th>
+                            <th>Fecha Inicio</th>
+                            <th>Fecha Entrega</th>
+                            <th>Proyecto</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>H. Est.</th>
+                            <th>H. Real</th>
+                            <th>Objetos GX</th>
+                            <th>Complejidad</th>
+                            <th>Tecnología</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Las tareas se cargan dinámicamente aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="estadisticas" class="tab-content">
+            <h2>📈 Dashboard de Estadísticas</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="totalTasks">0</div>
+                    <div class="metric-label">Tareas Totales</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="completedTasks">0</div>
+                    <div class="metric-label">Completadas</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="efficiency">0%</div>
+                    <div class="metric-label">Eficiencia Promedio</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="totalEstimated">0</div>
+                    <div class="metric-label">Horas Estimadas</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="totalReal">0</div>
+                    <div class="metric-label">Horas Reales</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="avgDays">0</div>
+                    <div class="metric-label">Días Promedio</div>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3>📊 Métricas Calculadas:</h3>
+                <ul>
+                    <li><strong>Eficiencia:</strong> (Horas Estimadas / Horas Reales) × 100</li>
+                    <li><strong>Productividad:</strong> Tareas completadas por período</li>
+                    <li><strong>Precisión:</strong> Qué tan cerca están tus estimaciones</li>
+                    <li><strong>Distribución:</strong> Análisis por tipo y complejidad</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div id="agregar" class="tab-content">
+            <h2 id="formTitle">➕ Agregar Nueva Tarea</h2>
+            <div id="formAlertContainer"></div>
+            
+            <form id="taskForm">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="jiraId">ID de Jira: *</label>
+                        <input type="text" id="jiraId" required placeholder="ej: CARD-1237">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaAsignacion">Fecha de Asignación: *</label>
+                        <input type="date" id="fechaAsignacion" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaInicio">Fecha de Inicio:</label>
+                        <input type="date" id="fechaInicio">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaEntrega">Fecha de Entrega:</label>
+                        <input type="date" id="fechaEntrega">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="proyecto">Proyecto: *</label>
+                        <select id="proyecto" required>
+                            <option value="">Seleccionar proyecto</option>
+                            <option value="Sistema Procesamiento">Sistema Procesamiento</option>
+                            <option value="Portal Web">Portal Web</option>
+                            <option value="Reportes">Reportes</option>
+                            <option value="API Gateway">API Gateway</option>
+                            <option value="Mobile App">Mobile App</option>
+                            <option value="Integraciones">Integraciones</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipoTarea">Tipo de Tarea: *</label>
+                        <select id="tipoTarea" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="Desarrollo">Desarrollo</option>
+                            <option value="Bug Fix">Bug Fix</option>
+                            <option value="Mejora">Mejora</option>
+                            <option value="Investigación">Investigación</option>
+                            <option value="Testing">Testing</option>
+                            <option value="Documentación">Documentación</option>
+                            <option value="Revisión">Revisión</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prioridad">Prioridad: *</label>
+                        <select id="prioridad" required>
+                            <option value="">Seleccionar prioridad</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="estado">Estado:</label>
+                        <select id="estado">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En Progreso">En Progreso</option>
+                            <option value="Completado">Completado</option>
+                            <option value="Pausado">Pausado</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="complejidad">Complejidad: *</label>
+                        <select id="complejidad" required>
+                            <option value="">Seleccionar complejidad</option>
+                            <option value="Baja">Baja</option>
+                            <option value="Media">Media</option>
+                            <option value="Alta">Alta</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="horasEstimadas">Horas Estimadas: *</label>
+                        <input type="number" id="horasEstimadas" min="0" step="0.5" required placeholder="8">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="horasReales">Horas Reales:</label>
+                        <input type="number" id="horasReales" min="0" step="0.5" value="0" placeholder="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tecnologia">Tecnología:</label>
+                        <input type="text" id="tecnologia" placeholder="ej: Java, PostgreSQL, .NET">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="descripcion">Descripción: *</label>
+                    <textarea id="descripcion" rows="3" required placeholder="Describe brevemente la tarea a realizar"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="objetosGX">Objetos GeneXus Involucrados:</label>
+                    <input type="text" id="objetosGX" placeholder="ej: WebPanel, Procedure, DataProvider, Transaction">
+                </div>
+                
+                <div class="form-group">
+                    <label for="observaciones">Observaciones:</label>
+                    <textarea id="observaciones" rows="2" placeholder="Notas adicionales, comentarios o consideraciones especiales"></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-primary" id="submitBtn" onclick="saveTask()">Agregar Tarea</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn" onclick="cancelEdit()" style="display: none;">Cancelar</button>
+                </div>
+            </form>
+        </div>
+        
+        <div id="datos" class="tab-content">
+            <h2>💾 Gestión de Datos JSON</h2>
+            
+            <div class="file-controls">
+                <h3>📁 Carga y Descarga de Datos</h3>
+                <div style="margin-bottom: 15px;">
+                    <button class="btn btn-success" onclick="downloadJSON()">📥 Descargar Datos (JSON)</button>
+                    <button class="btn btn-success" onclick="downloadCSV()">📊 Descargar como CSV</button>
+                </div>
+                <div>
+                    <input type="file" id="fileInput" accept=".json" style="display: none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">📤 Cargar Datos JSON</button>
+                    <button class="btn btn-danger" onclick="clearAllData()">🗑️ Limpiar Todos los Datos</button>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3>📋 Instrucciones de Uso:</h3>
+                <ul>
+                    <li><strong>Persistencia Automática:</strong> Los datos se guardan automáticamente en tu navegador</li>
+                    <li><strong>Descarga JSON:</strong> Crea un respaldo completo de todas tus tareas</li>
+                    <li><strong>Carga JSON:</strong> Restaura datos desde un archivo previamente guardado</li>
+                    <li><strong>Descarga CSV:</strong> Exporta para usar en Excel o herramientas de análisis</li>
+                    <li><strong>Respaldo Regular:</strong> Descarga tus datos regularmente para no perder información</li>
+                </ul>
+            </div>
+            
+            <div class="instructions">
+                <h3>🎯 Características del Sistema:</h3>
+                <ul>
+                    <li>✅ <strong>Persistencia Automática:</strong> Guardado local en el navegador</li>
+                    <li>✅ <strong>CRUD Completo:</strong> Crear, leer, actualizar y eliminar tareas</li>
+                    <li>✅ <strong>Estadísticas en Tiempo Real:</strong> Métricas automáticas de productividad</li>
+                    <li>✅ <strong>Validación de Datos:</strong> Prevención de errores y duplicados</li>
+                    <li>✅ <strong>Exportación Múltiple:</strong> JSON para respaldo, CSV para análisis</li>
+                    <li>✅ <strong>Interfaz Responsive:</strong> Funciona en desktop, tablet y móvil</li>
+                </ul>
+            </div>
+            
+            <div class="instructions">
+                <h3>🔧 Campos del Sistema:</h3>
+                <div class="grid-2">
+                    <div>
+                        <h4>📝 Información Básica:</h4>
+                        <ul>
+                            <li>ID Jira (requerido)</li>
+                            <li>Fechas (asignación, inicio, entrega)</li>
+                            <li>Proyecto y tipo de tarea</li>
+                            <li>Descripción detallada</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>📊 Métricas y Control:</h4>
+                        <ul>
+                            <li>Prioridad y complejidad</li>
+                            <li>Estado actual de la tarea</li>
+                            <li>Horas estimadas vs reales</li>
+                            <li>Objetos GeneXus y tecnología</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Confirmar Acción</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="confirm-dialog">
+                <p id="confirmMessage">¿Estás seguro de que deseas realizar esta acción?</p>
+                <p><strong id="confirmDetails"></strong></p>
+                <div class="confirm-buttons">
+                    <button class="btn btn-danger" onclick="executeAction()">Confirmar</button>
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
